@@ -1,0 +1,564 @@
+.lobby-page {
+  --club-bg: #0b0b0a;
+  --club-surface: #151716;
+  --club-surface-raised: #171b19;
+  --club-ink: #e8e1d4;
+  --club-muted: #a79f93;
+  --club-dim: #777269;
+  --club-gold: #c9a45c;
+  --club-gold-dark: #9f7d3f;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 0 clamp(18px, 4vw, 64px);
+  color: var(--club-ink);
+  background:
+    linear-gradient(rgba(201, 164, 92, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 164, 92, .018) 1px, transparent 1px),
+    linear-gradient(145deg, #0b0b0a 0%, #101512 58%, #0d1411 100%);
+  background-size: 72px 72px, 72px 72px, auto;
+}
+
+.lobby-header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 2px solid rgba(201, 164, 92, .72);
+  border-bottom: 1px solid rgba(201, 164, 92, .17);
+}
+
+.lobby-logo,
+.lobby-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.lobby-logo-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 164, 92, .45);
+  border-radius: 50%;
+  color: var(--club-gold);
+  font: 18px Georgia, "Times New Roman", serif;
+  background: #111311;
+}
+
+.lobby-logo div,
+.lobby-user div {
+  display: flex;
+  flex-direction: column;
+}
+
+.lobby-logo strong {
+  color: #ece5d9;
+  font: 600 15px/1.1 Georgia, "Times New Roman", serif;
+  letter-spacing: .025em;
+}
+
+.lobby-logo small {
+  margin-top: 4px;
+  color: #898175;
+  font-size: 7px;
+  letter-spacing: .24em;
+}
+
+.lobby-user {
+  padding: 7px 11px;
+  border: 1px solid rgba(232, 225, 212, .08);
+  border-radius: 8px;
+  background: rgba(21, 23, 22, .72);
+}
+
+.lobby-user small {
+  color: #817b72;
+  font-size: 8px;
+}
+
+.lobby-user strong {
+  margin-top: 2px;
+  color: #d9d1c4;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.lobby-presence {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #789381;
+}
+
+.lobby-hero {
+  max-width: 1320px;
+  min-height: 150px;
+  box-sizing: border-box;
+  padding: 28px 2px 26px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  border-bottom: 1px solid rgba(232, 225, 212, .07);
+}
+
+.lobby-kicker {
+  margin: 0 0 10px;
+  color: var(--club-gold);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .24em;
+}
+
+.lobby-hero h1 {
+  margin: 0;
+  color: #eee7dc;
+  font: 500 clamp(40px, 4.2vw, 52px)/1.02 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+}
+
+.lobby-hero > div:first-child > p:last-child {
+  margin: 12px 0 0;
+  color: var(--club-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.club-note {
+  min-width: 210px;
+  padding: 2px 0 4px 20px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid rgba(201, 164, 92, .28);
+}
+
+.club-note span {
+  color: var(--club-gold);
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+
+.club-note strong {
+  margin-top: 6px;
+  color: #dcd4c8;
+  font: 500 16px Georgia, "Times New Roman", serif;
+}
+
+.club-note small {
+  margin-top: 5px;
+  color: #7f7a72;
+  font-size: 9px;
+}
+
+.lobby-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, .66fr) minmax(620px, 1.34fr);
+  gap: 16px;
+  max-width: 1320px;
+  padding-top: 18px;
+}
+
+.lobby-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(232, 225, 212, .09);
+  border-radius: 12px;
+  background: rgba(21, 23, 22, .92);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .18);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(232, 225, 212, .065);
+}
+
+.panel-number {
+  color: var(--club-gold-dark);
+  font: 10px "Courier New", monospace;
+  letter-spacing: .08em;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: #e6dfd3;
+  font: 500 19px Georgia, "Times New Roman", serif;
+}
+
+.panel-heading p {
+  margin: 4px 0 0;
+  color: #817b72;
+  font-size: 9px;
+  letter-spacing: .03em;
+}
+
+.refresh-button {
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 1px solid rgba(232, 225, 212, .08);
+  border-radius: 8px;
+  color: #a39b8f;
+  background: #121412;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lobby-fields {
+  display: grid;
+  gap: 13px;
+}
+
+.blind-fields,
+.club-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lobby-fields label {
+  display: grid;
+  gap: 7px;
+}
+
+.lobby-fields label > span {
+  color: #9b9489;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .045em;
+}
+
+.lobby-fields input,
+.lobby-fields select,
+.join-by-id input {
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  border: 1px solid rgba(232, 225, 212, .12);
+  border-radius: 8px;
+  outline: 0;
+  color: var(--club-ink);
+  background: #101210;
+  font-size: 13px;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.lobby-fields select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #8f897e 50%),
+    linear-gradient(135deg, #8f897e 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 20px,
+    calc(100% - 12px) 20px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.lobby-fields input:focus,
+.lobby-fields select:focus,
+.join-by-id input:focus {
+  border-color: rgba(201, 164, 92, .78);
+  background-color: #131512;
+  box-shadow: 0 0 0 2px rgba(201, 164, 92, .08);
+}
+
+.lobby-fields input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.lobby-fields input[type="number"]::-webkit-inner-spin-button,
+.lobby-fields input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.rule-preview {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 11px;
+  margin: 17px 0 13px;
+  padding: 11px 12px;
+  border-top: 1px solid rgba(201, 164, 92, .16);
+  border-bottom: 1px solid rgba(201, 164, 92, .16);
+  background: rgba(201, 164, 92, .025);
+}
+
+.rule-preview span {
+  color: var(--club-gold);
+  font: 700 9px "Courier New", monospace;
+}
+
+.rule-preview strong {
+  color: #ddd5c8;
+  font-size: 14px;
+}
+
+.rule-preview small {
+  color: #928b80;
+  font-size: 9px;
+}
+
+.lobby-primary {
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  border: 1px solid #c4a15e;
+  border-radius: 8px;
+  color: #17130d;
+  background: #c9a45c;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease;
+}
+
+.lobby-primary:hover:not(:disabled) {
+  background: #d0ae69;
+  transform: translateY(-1px);
+}
+
+.lobby-primary:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.join-by-id {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.join-by-id button {
+  min-width: 72px;
+  border: 1px solid rgba(201, 164, 92, .38);
+  border-radius: 8px;
+  color: #d4b36f;
+  background: rgba(201, 164, 92, .055);
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.table-list {
+  display: grid;
+  gap: 6px;
+  max-height: 328px;
+  overflow: auto;
+  scrollbar-color: #4d4330 transparent;
+}
+
+.club-table-row {
+  display: grid;
+  grid-template-columns: 7px minmax(92px, 1.35fr) 48px 62px 82px 48px 76px 48px;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 7px 10px;
+  border: 1px solid rgba(232, 225, 212, .075);
+  border-radius: 8px;
+  color: inherit;
+  text-align: left;
+  background: #121412;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.club-table-row:hover {
+  border-color: rgba(201, 164, 92, .36);
+  background: #171916;
+}
+
+.table-status {
+  width: 5px;
+  height: 18px;
+  border-radius: 2px;
+  background: #71877a;
+}
+
+.table-status.showdown,
+.table-status.complete {
+  background: #aa8747;
+}
+
+.table-identity,
+.table-game,
+.table-stakes,
+.table-buyin,
+.table-seats {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-identity strong {
+  color: #e3dbcf;
+  font: 700 11px "Courier New", monospace;
+  letter-spacing: .06em;
+}
+
+.club-table-row small {
+  color: #777269;
+  font-size: 7px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.table-game strong,
+.table-stakes strong,
+.table-buyin strong,
+.table-seats strong {
+  color: #bdb5a9;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.table-stage {
+  justify-self: start;
+  padding: 5px 7px;
+  border: 1px solid rgba(124, 147, 132, .22);
+  border-radius: 999px;
+  color: #9baa9f;
+  background: rgba(108, 137, 117, .06);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.table-stage.showdown,
+.table-stage.complete {
+  border-color: rgba(201, 164, 92, .25);
+  color: #b99b61;
+  background: rgba(201, 164, 92, .05);
+}
+
+.table-enter {
+  justify-self: end;
+  color: var(--club-gold);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.empty-tables {
+  min-height: 190px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #777269;
+}
+
+.empty-tables span {
+  color: #9f844e;
+  font: 25px Georgia, "Times New Roman", serif;
+}
+
+.empty-tables strong {
+  margin-top: 8px;
+  color: #bdb5a9;
+  font: 500 14px Georgia, "Times New Roman", serif;
+}
+
+.empty-tables p {
+  margin: 6px 0 0;
+  font-size: 9px;
+}
+
+.lobby-footer {
+  max-width: 1320px;
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 2px 24px;
+  color: #68635b;
+  font-size: 8px;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 1080px) {
+  .lobby-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .table-list {
+    max-height: 360px;
+  }
+}
+
+@media (max-width: 720px) {
+  .lobby-page {
+    padding: 0 14px;
+  }
+
+  .lobby-header {
+    height: 62px;
+  }
+
+  .lobby-logo small,
+  .lobby-user small {
+    display: none;
+  }
+
+  .lobby-hero {
+    min-height: 0;
+    padding: 24px 2px 22px;
+  }
+
+  .lobby-hero h1 {
+    font-size: clamp(38px, 11vw, 44px);
+  }
+
+  .club-note {
+    display: none;
+  }
+
+  .lobby-panel {
+    padding: 17px;
+  }
+
+  .club-table-row {
+    grid-template-columns: 6px minmax(84px, 1fr) 52px 54px 68px;
+  }
+
+  .table-game,
+  .table-buyin,
+  .table-stage {
+    display: none;
+  }
+
+  .table-enter {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 420px) {
+  .blind-fields,
+  .club-settings {
+    gap: 8px;
+  }
+
+  .lobby-panel {
+    border-radius: 10px;
+  }
+
+  .rule-preview {
+    grid-template-columns: auto 1fr;
+  }
+
+  .rule-preview small {
+    grid-column: 1 / -1;
+  }
+
+  .lobby-footer {
+    gap: 12px;
+  }
+}

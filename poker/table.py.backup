@@ -1,0 +1,481 @@
+"""
+牌桌模块
+"""
+
+import uuid
+from typing import List, Optional, Dict
+from .deck import Deck, Card
+from .player import Player
+from .hand_evaluator import HandEvaluator
+
+
+class Table:
+    """
+    表示一张德州扑克牌桌
+    """
+
+    # 游戏阶段
+    STAGE_WAITING = 'waiting'  # 等待玩家
+    STAGE_PREFLOP = 'preflop'  # 翻牌前
+    STAGE_FLOP = 'flop'  # 翻牌
+    STAGE_TURN = 'turn'  # 转牌
+    STAGE_RIVER = 'river'  # 河牌
+    STAGE_SHOWDOWN = 'showdown'  # 摊牌
+    STAGE_COMPLETE = 'complete'  # 本局结束
+
+    # 玩家行动类型
+    ACTION_FOLD = 'fold'  # 弃牌
+    ACTION_CHECK = 'check'  # 过牌
+    ACTION_CALL = 'call'  # 跟注
+    ACTION_RAISE = 'raise'  # 加注
+    ACTION_ALL_IN = 'all_in'  # 全下
+
+    def __init__(self, table_id: str, max_players: int = 9, small_blind: int = 10, big_blind: int = 20):
+        """
+        初始化牌桌
+        :param table_id: 牌桌 ID
+        :param max_players: 最大玩家数，默认 9
+        :param small_blind: 小盲注，默认 10
+        :param big_blind: 大盲注，默认 20
+        """
+        self.id = table_id
+        self.max_players = max_players
+        self.small_blind = small_blind
+        self.big_blind = big_blind
+
+        self.players: List[Player] = []  # 玩家列表
+        self.deck: Optional[Deck] = None  # 当前牌堆
+        self.community_cards: List[Card] = []  # 公共牌（最多5张）
+
+        self.dealer_position = 0  # 庄家位置（索引）
+        self.current_player_index = 0  # 当前行动玩家索引
+        self.stage = self.STAGE_WAITING  # 当前阶段
+
+        self.pot = 0  # 底池
+        self.current_bet = 0  # 本轮最高下注
+        self.min_raise = self.big_blind  # 最小加注额
+
+        self.hand_number = 0  # 局数
+        self.showdown_result = None  # 摊牌结算结果
+
+    def add_player(self, name: str, chips: int = 1000) -> Player:
+        """
+        添加玩家到牌桌
+        :param name: 玩家名字
+        :param chips: 初始筹码
+        :return: 创建的玩家对象
+        :raises ValueError: 如果牌桌已满
+        """
+        if len(self.players) >= self.max_players:
+            raise ValueError(f"牌桌已满（最多 {self.max_players} 人）")
+
+        player_id = str(uuid.uuid4())
+        player = Player(player_id, name, chips)
+        self.players.append(player)
+        return player
+
+    def can_start_hand(self) -> bool:
+        """
+        判断是否可以开始新一局
+        :return: True 如果至少有 2 个玩家
+        """
+        return len(self.players) >= 2
+
+    def start_new_hand(self):
+        """
+        开始新一局
+        """
+        if not self.can_start_hand():
+            raise ValueError("至少需要 2 个玩家才能开始游戏")
+
+        # 重置状态
+        self.hand_number += 1
+        self.pot = 0
+        self.current_bet = 0
+        self.min_raise = self.big_blind
+        self.community_cards = []
+        self.stage = self.STAGE_PREFLOP
+        self.showdown_result = None  # 清空上一局的结算结果
+
+        # 清空所有玩家的手牌和状态
+        for player in self.players:
+            player.clear_hand()
+
+        # 初始化并洗牌
+        self.deck = Deck()
+        self.deck.shuffle()
+
+        # 发底牌（每个玩家 2 张）
+        for _ in range(2):
+            for player in self.players:
+                card = self.deck.deal_one()
+                if card:
+                    player.receive_cards([card])
+
+        # 设置盲注
+        self._post_blinds()
+
+        # 设置第一个行动的玩家（大盲后面的玩家）
+        self.current_player_index = (self.dealer_position + 3) % len(self.players)
+        self._skip_inactive_players()
+
+    def _post_blinds(self):
+        """
+        设置小盲和大盲
+        """
+        num_players = len(self.players)
+
+        # 小盲位置（庄家后一位）
+        small_blind_pos = (self.dealer_position + 1) % num_players
+        # 大盲位置（庄家后两位）
+        big_blind_pos = (self.dealer_position + 2) % num_players
+
+        # 收取小盲
+        sb_player = self.players[small_blind_pos]
+        sb_amount = sb_player.bet(self.small_blind)
+        self.pot += sb_amount
+
+        # 收取大盲
+        bb_player = self.players[big_blind_pos]
+        bb_amount = bb_player.bet(self.big_blind)
+        self.pot += bb_amount
+
+        # 设置当前最高下注为大盲
+        self.current_bet = self.big_blind
+
+    def _skip_inactive_players(self):
+        """
+        跳过不能行动的玩家（已弃牌或全下）
+        """
+        attempts = 0
+        while not self.players[self.current_player_index].can_act() and attempts < len(self.players):
+            self.current_player_index = (self.current_player_index + 1) % len(self.players)
+            attempts += 1
+
+    def get_current_player(self) -> Optional[Player]:
+        """
+        获取当前应该行动的玩家
+        :return: 当前玩家对象，如果没有则返回 None
+        """
+        if not self.players:
+            return None
+        return self.players[self.current_player_index]
+
+    def process_action(self, player_id: str, action: str, amount: int = 0) -> Dict:
+        """
+        处理玩家行动
+        :param player_id: 玩家 ID
+        :param action: 行动类型（fold/check/call/raise/all_in）
+        :param amount: 下注金额（仅对 raise 有效）
+        :return: 行动结果
+        """
+        current_player = self.get_current_player()
+
+        # 验证是否轮到该玩家
+        if not current_player or current_player.id != player_id:
+            return {
+                'success': False,
+                'error': '不是该玩家的回合'
+            }
+
+        # 处理不同的行动
+        if action == self.ACTION_FOLD:
+            current_player.fold()
+            result = {'action': 'fold', 'player': current_player.name}
+
+        elif action == self.ACTION_CHECK:
+            # 只有当前下注为 0 或玩家已跟上时才能过牌
+            if current_player.current_bet < self.current_bet:
+                return {
+                    'success': False,
+                    'error': '不能过牌，必须跟注或弃牌'
+                }
+            result = {'action': 'check', 'player': current_player.name}
+
+        elif action == self.ACTION_CALL:
+            # 跟注到当前最高下注
+            call_amount = self.current_bet - current_player.current_bet
+            actual_amount = current_player.bet(call_amount)
+            self.pot += actual_amount
+            result = {
+                'action': 'call',
+                'player': current_player.name,
+                'amount': actual_amount
+            }
+
+        elif action == self.ACTION_RAISE:
+            # 加注
+            if amount < self.current_bet + self.min_raise:
+                return {
+                    'success': False,
+                    'error': f'加注金额至少为 {self.current_bet + self.min_raise}'
+                }
+
+            # 先跟注
+            call_amount = self.current_bet - current_player.current_bet
+            total_bet = call_amount + amount - self.current_bet
+
+            actual_amount = current_player.bet(total_bet)
+            self.pot += actual_amount
+
+            # 更新最高下注
+            old_bet = self.current_bet
+            self.current_bet = current_player.current_bet
+            self.min_raise = self.current_bet - old_bet
+
+            result = {
+                'action': 'raise',
+                'player': current_player.name,
+                'amount': actual_amount,
+                'new_bet': self.current_bet
+            }
+
+        elif action == self.ACTION_ALL_IN:
+            # 全下
+            all_in_amount = current_player.chips
+            actual_amount = current_player.bet(all_in_amount)
+            self.pot += actual_amount
+
+            # 如果全下金额超过当前最高下注，更新最高下注
+            if current_player.current_bet > self.current_bet:
+                old_bet = self.current_bet
+                self.current_bet = current_player.current_bet
+                self.min_raise = self.current_bet - old_bet
+
+            result = {
+                'action': 'all_in',
+                'player': current_player.name,
+                'amount': actual_amount
+            }
+
+        else:
+            return {
+                'success': False,
+                'error': f'未知的行动类型: {action}'
+            }
+
+        # 移动到下一个玩家
+        self._move_to_next_player()
+
+        # 检查本轮是否结束
+        if self._is_betting_round_complete():
+            self._advance_stage()
+
+        return {
+            'success': True,
+            **result
+        }
+
+    def _move_to_next_player(self):
+        """移动到下一个玩家"""
+        self.current_player_index = (self.current_player_index + 1) % len(self.players)
+        self._skip_inactive_players()
+
+    def _is_betting_round_complete(self) -> bool:
+        """
+        判断本轮下注是否完成
+        :return: True 如果所有能行动的玩家都已行动且下注相同
+        """
+        active_players = [p for p in self.players if p.can_act()]
+
+        # 如果只剩一个或没有能行动的玩家，本轮结束
+        if len(active_players) <= 1:
+            return True
+
+        # 检查所有能行动的玩家是否都下注相同金额
+        for player in active_players:
+            if player.current_bet != self.current_bet:
+                return False
+
+        return True
+
+    def _advance_stage(self):
+        """
+        进入下一个阶段
+        """
+        # 重置所有玩家的本轮下注
+        for player in self.players:
+            player.reset_current_bet()
+
+        self.current_bet = 0
+
+        # 根据当前阶段进入下一阶段
+        if self.stage == self.STAGE_PREFLOP:
+            # 翻牌：发 3 张公共牌
+            self.community_cards.extend(self.deck.deal(3))
+            self.stage = self.STAGE_FLOP
+
+        elif self.stage == self.STAGE_FLOP:
+            # 转牌：发 1 张公共牌
+            self.community_cards.extend(self.deck.deal(1))
+            self.stage = self.STAGE_TURN
+
+        elif self.stage == self.STAGE_TURN:
+            # 河牌：发 1 张公共牌
+            self.community_cards.extend(self.deck.deal(1))
+            self.stage = self.STAGE_RIVER
+
+        elif self.stage == self.STAGE_RIVER:
+            # 进入摊牌，立即进行结算
+            self.stage = self.STAGE_SHOWDOWN
+            self._perform_showdown()
+
+        elif self.stage == self.STAGE_SHOWDOWN:
+            # 本局结束
+            self.stage = self.STAGE_COMPLETE
+            # 移动庄家位置
+            self.dealer_position = (self.dealer_position + 1) % len(self.players)
+
+        # 设置下一轮的行动玩家（庄家后第一个能行动的玩家）
+        self.current_player_index = (self.dealer_position + 1) % len(self.players)
+        self._skip_inactive_players()
+
+    def get_state(self, viewer_player_id: Optional[str] = None) -> Dict:
+        """
+        获取牌桌当前状态
+        :param viewer_player_id: 查看者的玩家 ID（用于决定是否显示手牌）
+        :return: 牌桌状态字典
+        """
+        players_data = []
+        for i, player in enumerate(self.players):
+            # 只有查看者自己能看到自己的手牌
+            show_hand = (viewer_player_id == player.id)
+            player_data = player.to_dict(show_hand=show_hand)
+            player_data['position'] = i
+            player_data['is_dealer'] = (i == self.dealer_position)
+            player_data['is_current'] = (i == self.current_player_index)
+            players_data.append(player_data)
+
+        current_player = self.get_current_player()
+
+        state = {
+            'table_id': self.id,
+            'hand_number': self.hand_number,
+            'stage': self.stage,
+            'pot': self.pot,
+            'current_bet': self.current_bet,
+            'min_raise': self.min_raise,
+            'small_blind': self.small_blind,
+            'big_blind': self.big_blind,
+            'community_cards': [card.to_dict() for card in self.community_cards],
+            'players': players_data,
+            'current_player': current_player.to_dict() if current_player else None,
+            'dealer_position': self.dealer_position,
+            'max_players': self.max_players,
+            'can_start': self.can_start_hand()
+        }
+
+        # 如果有摊牌结果，添加到状态中
+        if self.showdown_result:
+            state['showdown_result'] = self.showdown_result
+
+        return state
+
+    def to_dict(self) -> Dict:
+        """
+        转换为字典格式（简化版，用于列表展示）
+        """
+        return {
+            'table_id': self.id,
+            'player_count': len(self.players),
+            'max_players': self.max_players,
+            'small_blind': self.small_blind,
+            'big_blind': self.big_blind,
+            'stage': self.stage,
+            'hand_number': self.hand_number
+        }
+
+    def _perform_showdown(self):
+        """
+        执行摊牌结算
+        评估所有未弃牌玩家的手牌，决定胜负并分配底池
+        """
+        # 获取所有未弃牌的玩家
+        active_players = [
+            (i, player) for i, player in enumerate(self.players)
+            if not player.folded
+        ]
+
+        if len(active_players) == 0:
+            # 所有玩家都弃牌了（理论上不应该发生）
+            return
+
+        if len(active_players) == 1:
+            # 只有一个玩家没弃牌，直接获胜
+            winner_index, winner = active_players[0]
+            winner.chips += self.pot
+
+            self.showdown_result = {
+                'winners': [{
+                    'player_index': winner_index,
+                    'player_id': winner.id,
+                    'player_name': winner.name,
+                    'winnings': self.pot,
+                    'hand': None,  # 其他人都弃牌了，不需要亮牌
+                    'reason': 'All other players folded'
+                }],
+                'pot': self.pot
+            }
+            self.pot = 0
+            return
+
+        # 评估每个玩家的手牌
+        player_hands = []
+        for i, player in active_players:
+            try:
+                hand_eval = HandEvaluator.evaluate_hand(player.hand, self.community_cards)
+                player_hands.append({
+                    'player_index': i,
+                    'player': player,
+                    'hand': hand_eval
+                })
+            except ValueError as e:
+                # 如果评估失败（比如牌不够），跳过该玩家
+                print(f"警告: 无法评估玩家 {player.name} 的手牌: {e}")
+                continue
+
+        if not player_hands:
+            # 没有可评估的手牌
+            return
+
+        # 找出赢家
+        winner_indices = HandEvaluator.find_winners(player_hands)
+
+        # 计算每个赢家分得的底池
+        winnings_per_player = self.pot // len(winner_indices)
+        remainder = self.pot % len(winner_indices)
+
+        # 构造结算结果
+        winners_info = []
+        for i, winner_index in enumerate(winner_indices):
+            player = self.players[winner_index]
+            # 第一个赢家获得余数（如果有）
+            winnings = winnings_per_player + (remainder if i == 0 else 0)
+            player.chips += winnings
+
+            # 找到该玩家的手牌评估结果
+            hand_info = next(
+                ph['hand'] for ph in player_hands
+                if ph['player_index'] == winner_index
+            )
+
+            winners_info.append({
+                'player_index': winner_index,
+                'player_id': player.id,
+                'player_name': player.name,
+                'winnings': winnings,
+                'hand': {
+                    'rank': hand_info['hand_rank'],
+                    'description': hand_info['description'],
+                    'best_five': [card.to_dict() for card in hand_info['best_five']]
+                }
+            })
+
+        self.showdown_result = {
+            'winners': winners_info,
+            'pot': self.pot,
+            'total_players': len(active_players)
+        }
+
+        # 清空底池
+        self.pot = 0

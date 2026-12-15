@@ -1,0 +1,173 @@
+.entry-page {
+  --ink: #edf5ef;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(115deg, rgba(3, 13, 11, .96), rgba(6, 24, 19, .92)),
+    repeating-linear-gradient(90deg, transparent 0 79px, rgba(255,255,255,.018) 80px);
+}
+
+.entry-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .35;
+  background-image: radial-gradient(rgba(255,255,255,.15) .6px, transparent .6px);
+  background-size: 5px 5px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.entry-ambient {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.entry-ambient-one {
+  width: 520px;
+  height: 520px;
+  left: -180px;
+  top: -190px;
+  background: radial-gradient(circle, rgba(26, 128, 83, .34), transparent 68%);
+}
+
+.entry-ambient-two {
+  width: 600px;
+  height: 600px;
+  right: -240px;
+  bottom: -260px;
+  background: radial-gradient(circle, rgba(201, 155, 65, .18), transparent 70%);
+}
+
+.entry-shell {
+  width: min(1040px, calc(100% - 40px));
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: clamp(48px, 8vw, 120px);
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.entry-mark {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  border: 1px solid rgba(225, 190, 111, .5);
+  border-radius: 18px;
+  background: rgba(4, 17, 14, .72);
+  box-shadow: inset 0 0 30px rgba(212, 171, 79, .08);
+  font-family: Georgia, serif;
+  color: #e2bf70;
+}
+
+.entry-mark span:last-child { color: #c65352; }
+
+.entry-eyebrow {
+  margin: 30px 0 14px;
+  color: #caaa63;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .24em;
+}
+
+.entry-brand h1 {
+  max-width: 640px;
+  margin: 0;
+  font: 600 clamp(54px, 7vw, 92px)/.88 Georgia, "Times New Roman", serif;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.entry-copy {
+  max-width: 520px;
+  margin: 28px 0;
+  color: #9eb0a6;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.entry-features { display: flex; gap: 10px; flex-wrap: wrap; }
+.entry-features span {
+  padding: 8px 12px;
+  border: 1px solid rgba(187, 208, 195, .13);
+  border-radius: 999px;
+  color: #aebeb5;
+  background: rgba(255,255,255,.025);
+  font-size: 12px;
+}
+
+.entry-card {
+  padding: 34px;
+  border: 1px solid rgba(214, 192, 144, .18);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(18, 34, 29, .9), rgba(7, 20, 17, .94));
+  box-shadow: 0 30px 80px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.05);
+  backdrop-filter: blur(18px);
+}
+
+.entry-card-suits { color: #9d8249; letter-spacing: .35em; font-size: 12px; }
+.entry-card h2 { margin: 24px 0 6px; font: 600 29px/1.2 Georgia, serif; }
+.entry-card > p { margin: 0 0 26px; color: #83978c; font-size: 13px; }
+.entry-card label {
+  display: block;
+  margin-bottom: 9px;
+  color: #b8c7be;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.entry-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 15px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+  outline: none;
+  color: white;
+  background: rgba(0,0,0,.22);
+  font-size: 16px;
+  transition: .2s ease;
+}
+.entry-card input:focus {
+  border-color: #b99448;
+  box-shadow: 0 0 0 3px rgba(185, 148, 72, .13);
+}
+
+.entry-input-meta {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 2px 22px;
+  color: #60756a;
+  font-size: 10px;
+}
+
+.entry-card button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 17px;
+  border: 0;
+  border-radius: 12px;
+  color: #122016;
+  background: linear-gradient(135deg, #e2c178, #b88b39);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(175, 130, 44, .18);
+}
+.entry-card button:disabled { opacity: .35; cursor: not-allowed; }
+.entry-card .entry-footnote { margin: 17px 0 0; text-align: center; font-size: 10px; }
+
+@media (max-width: 760px) {
+  .entry-shell { grid-template-columns: 1fr; gap: 36px; padding: 44px 0; }
+  .entry-brand h1 { font-size: 54px; }
+  .entry-copy { margin: 20px 0; }
+  .entry-card { padding: 26px; }
+}

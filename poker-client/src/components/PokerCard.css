@@ -1,0 +1,154 @@
+/* 扑克牌容器 - 3D 翻转效果 */
+.poker-card-container {
+  width: 70px;
+  height: 98px;
+  perspective: 1000px;
+  transition: transform 0.3s ease;
+}
+
+.poker-card-container:hover {
+  transform: translateY(-5px);
+}
+
+.poker-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.poker-card-container.flipped .poker-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* 牌面通用样式 */
+.poker-card {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.15),
+    0 4px 16px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* 正面 */
+.poker-card-front {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.poker-card-front.red {
+  color: #dc2626;
+}
+
+.poker-card-front.black {
+  color: #1f2937;
+}
+
+/* 四角数字和花色 */
+.poker-card-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.poker-card-corner.top-left {
+  top: 6px;
+  left: 6px;
+}
+
+.poker-card-corner.bottom-right {
+  bottom: 6px;
+  right: 6px;
+  transform: rotate(180deg);
+}
+
+.poker-card-corner .rank {
+  font-size: 18px;
+  font-family: 'Georgia', serif;
+  margin-bottom: 2px;
+}
+
+.poker-card-corner .suit {
+  font-size: 14px;
+}
+
+/* 中心大花色 */
+.poker-card-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.suit-large {
+  font-size: 42px;
+  opacity: 0.3;
+  user-select: none;
+}
+
+/* 背面 */
+.poker-card-back {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  border: 2px solid #1e40af;
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.card-back-pattern {
+  width: 90%;
+  height: 90%;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.1) 10px,
+      rgba(255, 255, 255, 0.1) 20px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.1) 10px,
+      rgba(255, 255, 255, 0.1) 20px
+    );
+  border-radius: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 动画效果 */
+@keyframes cardDeal {
+  from {
+    opacity: 0;
+    transform: translateY(-100px) rotateY(180deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateY(180deg);
+  }
+}
+
+@keyframes cardFlip {
+  from {
+    transform: rotateY(180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}

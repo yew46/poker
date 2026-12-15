@@ -1,0 +1,350 @@
+/* ═══════════════════════════════════════════════
+   PlayerSeat — Premium Casino Style
+   ═══════════════════════════════════════════════ */
+
+.player-seat {
+  position: relative;
+}
+
+/* ── Empty Seat Card ─────────────────────────── */
+.seat-empty-card {
+  width: 110px;
+  height: 82px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  color: rgba(255, 255, 255, 0.35);
+  padding: 0;
+}
+
+.seat-empty-card:hover:not(:disabled) {
+  background: rgba(212, 175, 55, 0.08);
+  border-color: #d4af37;
+  border-style: solid;
+  color: #d4af37;
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.28), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.seat-empty-card:active:not(:disabled) {
+  transform: scale(1.02);
+}
+
+.seat-empty-card.disabled {
+  opacity: 0.18;
+  cursor: not-allowed;
+}
+
+.seat-empty-card.disabled:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.22);
+  border-style: dashed;
+  color: rgba(255, 255, 255, 0.35);
+  transform: none;
+  box-shadow: none;
+}
+
+.empty-plus {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 1px;
+}
+
+.empty-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.empty-sub {
+  font-size: 9px;
+  opacity: 0.6;
+  letter-spacing: 0.3px;
+}
+
+/* ── Occupied Seat Card ──────────────────────── */
+.seat-occupied-card {
+  position: relative;
+  min-width: 118px;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96) 0%, rgba(8, 14, 28, 0.96) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  padding: 8px 10px 7px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Active turn → gold border + glow */
+.active-turn .seat-occupied-card {
+  border-color: #d4af37;
+  box-shadow:
+    0 0 0 2px rgba(212, 175, 55, 0.32),
+    0 0 22px rgba(212, 175, 55, 0.22),
+    0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* Folded → dimmed */
+.seat-folded .seat-occupied-card {
+  opacity: 0.42;
+  filter: grayscale(0.55);
+}
+
+/* ── Active Glow Pulse Ring ───────────────────── */
+.active-glow-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 16px;
+  border: 2px solid #d4af37;
+  animation: seat-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes seat-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.35; transform: scale(1.05); }
+}
+
+/* ── Role Badges (D / SB / BB) ───────────────── */
+.seat-role-badges {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  display: flex;
+  gap: 3px;
+  z-index: 10;
+}
+
+.role-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 900;
+  border: 1.5px solid #0d1524;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.3px;
+  padding: 0 6px;
+  min-width: 20px;
+}
+
+.badge-d {
+  background: linear-gradient(135deg, #d4af37 0%, #b8922b 100%);
+  color: #1a1000;
+  min-width: 20px;
+  width: 20px;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.badge-sb {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+}
+
+.badge-bb {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: white;
+}
+
+/* ── Avatar ──────────────────────────────────── */
+.seat-avatar-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.seat-avatar {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  z-index: 1;
+  user-select: none;
+}
+
+.timer-svg {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.timer-number {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 900;
+  font-family: 'Courier New', monospace;
+  z-index: 3;
+  white-space: nowrap;
+}
+
+/* ── Player Info ─────────────────────────────── */
+.seat-info {
+  text-align: center;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.seat-name {
+  color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.seat-self-dot {
+  color: #10b981;
+  font-size: 8px;
+  flex-shrink: 0;
+}
+
+.seat-offline {
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, .12);
+  font-size: 7px;
+}
+
+.seat-chips {
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.3px;
+}
+
+.seat-card-backs .poker-card-container {
+  width: 34px;
+  height: 48px;
+}
+
+.seat-self-actions {
+  position: absolute;
+  right: 2px;
+  bottom: -17px;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.seat-occupied-card:hover .seat-self-actions,
+.seat-self-actions:focus-within {
+  opacity: 1;
+}
+
+.seat-self-actions button {
+  padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 5px;
+  color: #b9c8c0;
+  background: #0b1620;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+/* ── Bet Chip ────────────────────────────────── */
+.seat-bet-chip {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+  border: 1.5px solid rgba(96, 165, 250, 0.45);
+  border-radius: 12px;
+  padding: 2px 9px;
+  color: #eff6ff;
+  font-size: 10px;
+  font-weight: 800;
+  font-family: 'Courier New', monospace;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.45);
+}
+
+/* ── Status Badges ───────────────────────────── */
+.seat-status-row {
+  display: flex;
+  justify-content: center;
+}
+
+.seat-status {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.badge-allin {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  color: white;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+}
+
+.badge-fold {
+  background: rgba(71, 85, 105, 0.4);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* ── Hand Cards ──────────────────────────────── */
+.seat-cards {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.seat-cards .poker-card-container {
+  width: 42px;
+  height: 59px;
+}
+
+.seat-cards .poker-card-corner .rank {
+  font-size: 12px;
+}
+
+.seat-cards .poker-card-corner .suit {
+  font-size: 9px;
+}
+
+.seat-cards .suit-large {
+  font-size: 24px;
+}
